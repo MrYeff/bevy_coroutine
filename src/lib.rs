@@ -16,8 +16,8 @@ use variadics_please::all_tuples;
 /// `use bevy_coroutine::prelude::*;` to import the plugin, essential types and utility functions.
 pub mod prelude {
     pub use crate::{
-        CoResult, Coroutine, CoroutinePlugin, co_break, co_continue, launch_coroutine, wait,
-        with_input,
+        CoResult, CommandsExt as _, Coroutine, CoroutinePlugin, co_break, co_continue,
+        launch_coroutine, wait, with_input,
     };
 }
 
@@ -116,6 +116,7 @@ impl CoroutineStack {
 #[derive(Resource, Default)]
 struct Coroutines(Vec<CoroutineStack>);
 
+/// prefer using [`Commands.launch_coroutine`]
 /// [`Command`] that launches a coroutine.
 ///
 /// # Usage
@@ -190,7 +191,7 @@ pub fn launch_coroutine<M, C: IntoCoroutines<M> + Clone>(
     coroutines: C,
 ) -> impl Fn(Commands) + Clone {
     move |mut commands: Commands| {
-        commands.queue(Coroutine::new(coroutines.clone()));
+        commands.launch_coroutine(coroutines.clone());
     }
 }
 
@@ -240,6 +241,34 @@ macro_rules! impl_coroutine_collection
 
 all_tuples!(impl_coroutine_collection, 1, 20, S, s, M);
 
+/// Extension trait for [`Commands`] to launch coroutines.
+pub trait CommandsExt {
+    /// launches a coroutine.
+    ///
+    /// # Usage
+    ///
+    /// ```
+    /// # use bevy::prelude::*;
+    /// # use bevy_coroutine::prelude::*;
+    /// fn launch_coroutine(
+    ///     mut commands: Commands
+    /// ) {
+    ///     commands.launch_coroutine(my_coroutine);
+    /// }
+    ///
+    /// fn my_coroutine() -> CoResult {
+    ///     co_break()
+    /// }
+    /// ```
+    fn launch_coroutine<M, C: IntoCoroutines<M>>(&mut self, coroutines: C);
+}
+
+impl CommandsExt for Commands<'_, '_> {
+    fn launch_coroutine<M, C: IntoCoroutines<M>>(&mut self, coroutines: C) {
+        self.queue(Coroutine::new(coroutines));
+    }
+}
+
 #[cfg(test)]
 mod test {
     use crate::prelude::*;
@@ -259,10 +288,10 @@ mod test {
             Startup,
             launch_coroutine(|mut events: ResMut<TestEvents>, mut commands: Commands| {
                 events.0.push("COROUTINE_1");
-                commands.queue(Coroutine::new(|mut events: ResMut<TestEvents>| {
+                commands.launch_coroutine(|mut events: ResMut<TestEvents>| {
                     events.0.push("COROUTINE_2");
                     co_break()
-                }));
+                });
                 co_break()
             }),
         );

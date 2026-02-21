@@ -11,7 +11,7 @@ fn main() {
 
 fn run_coroutines(mut commands: Commands) {
     // Run 3 coroutines in sequence using the same system
-    commands.queue(Coroutine::new((print_numbers, print_numbers, stop_app)));
+    commands.launch_coroutine((print_numbers, print_numbers, stop_app));
 }
 
 // Prints numbers from 0 to 3, printing a single number each update

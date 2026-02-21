@@ -13,8 +13,8 @@ fn main() {
 
 fn run_coroutines(mut commands: Commands) {
     // Run two coroutines in parallel
-    commands.queue(Coroutine::new(print_numbers));
-    commands.queue(Coroutine::new(print_numbers));
+    commands.launch_coroutine(print_numbers);
+    commands.launch_coroutine(print_numbers);
 }
 
 // Prints numbers from 0 to 3, printing a single number each update

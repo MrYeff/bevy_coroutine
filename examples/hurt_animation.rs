@@ -53,7 +53,7 @@ fn run_coroutines(
         if event.state.is_pressed() {
             let player = player.single()?;
             // Launch a coroutine
-            commands.queue(Coroutine::new(with_input(player, play_hurt_animation)));
+            commands.launch_coroutine(with_input(player, play_hurt_animation));
         }
     }
 
